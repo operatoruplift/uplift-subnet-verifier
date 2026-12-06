@@ -1,0 +1,51 @@
+{
+  "observed_on": "2026-12-06",
+  "chutes_models": {
+    "method": "GET",
+    "url": "https://llm.chutes.ai/v1/models",
+    "status": 200,
+    "model_count": 29,
+    "image_input_count": 18,
+    "default_model": "Qwen/Qwen3.5-27B-TEE",
+    "default_model_input_modalities": [
+      "text",
+      "image"
+    ],
+    "default_model_supported_features": [
+      "json_mode",
+      "structured_outputs",
+      "tools",
+      "reasoning"
+    ]
+  },
+  "chutes_chat_without_key": {
+    "method": "POST",
+    "url": "https://llm.chutes.ai/v1/chat/completions",
+    "status": 401,
+    "body": {
+      "error": "Missing or invalid auth header"
+    }
+  },
+  "yugos_chat_without_key": {
+    "method": "POST",
+    "url": "https://api.yugos.ai/v1/chat/completions",
+    "status": 401,
+    "body": {
+      "error": {
+        "message": "A valid bearer credential is required.",
+        "type": "invalid_request_error",
+        "code": "invalid_credentials"
+      }
+    }
+  },
+  "yugos_models_without_key": {
+    "method": "GET",
+    "url": "https://api.yugos.ai/v1/models",
+    "status": 401
+  },
+  "sn19": {
+    "netuid": 19,
+    "name": "blockmachine",
+    "source": "https://api.metagraph.sh/api/v1/subnets/19"
+  }
+}
