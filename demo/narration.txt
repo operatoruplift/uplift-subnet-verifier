@@ -1,0 +1,29 @@
+uplift subnet verifier. a prototype for the bittensor global hackathon, track 3, build with subnets.
+
+operator uplift is a goal accountability app. the team says it has over 2,000 users.
+
+each day, a person sends a live photo as proof of a goal. an ai reviewer checks that photo against the goal rules and returns a verdict with a reason.
+
+today that review depends on one hosted model. this prototype asks two bittensor subnets to share the work, and it stores a hash of what they return.
+
+subnet 34 is yugos. it reads the rules and writes a rubric. the photo is not sent to subnet 34.
+
+subnet 64 is chutes. it looks at the photo and returns pass or fail, a confidence, and a reason.
+
+the result records the subnet and the netuid, a sha256 of the raw response, and a verdict hash beside it.
+
+if subnet 64 times out, or the answer cannot be read, a central reviewer takes over.
+
+this run uses mock subnet responses until api keys are added. no miner saw this photo. the page says so.
+
+here is the local demo. you give it a photo, a goal, and the rules.
+
+the sample image is generated. it is not a real proof photo. the goal is a morning run. the rules ask that the person is outside, and that shoes are visible.
+
+the review comes back as fail, on the mock path. the banner says no subnet saw the photo. chutes, netuid 64, is the answerer.
+
+yugos, netuid 34, wrote the rubric. the response hash and the verdict hash are both on the page.
+
+next, simulate a timeout before the vision call. the path is fallback. subnet 64 did not answer. with no central key, the reviewer fails closed, so the photo does not pass.
+
+add a chutes key and a yugos key to call the live subnets. until then, the mock path stays labeled, so a sample answer is not mistaken for a live review.

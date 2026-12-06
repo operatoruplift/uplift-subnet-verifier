@@ -160,6 +160,10 @@ subnet 34, yugos, is the rubric step because its product is choosing how a reque
 8. stop there unless keys are configured. if they are, restart the server and review a real photo. the path should be `live`. do not film the `.env` file or the key.
 9. keep it short. one pass of the mock result and one pass of the fallback is enough to show the prototype.
 
+## demo video
+
+`demo/hackathon-demo.mp4` is the walkthrough. it runs 2 minutes 19 seconds, with a voiceover. the words on screen are lowercase. the page portion uses mock subnet responses and says so. rebuild it, with the demo server already running, by `python3 demo/make_video.py`.
+
 ## tests
 
 `pytest` covers the request shapes, the hashes, unusable output, timeouts, the pluggable reviewer, and the demo page. the tests do not call the live apis.
