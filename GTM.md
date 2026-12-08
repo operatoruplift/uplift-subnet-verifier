@@ -1,6 +1,8 @@
 # go to market
 
-operator uplift already asks people for a daily photo and shows them a verdict. the private app is the distribution. this prototype is a new reviewer in front of that step: subnet 34 turns the goal rules into a rubric, subnet 64 looks at the photo, and a central reviewer answers only when the vision call does not.
+operator uplift already asks people for a daily photo and shows them a verdict. the private app is the distribution. this prototype is a new reviewer in front of that step: subnet 34 turns the goal rules into a rubric, subnet 64 looks at the photo, and a validator gives that answer weight only when it binds the image and fails a blank control. a central reviewer answers only when the vision call does not clear that bar.
+
+on a funded challenge a person sets aside a commitment deposit. a passing proof is how they get rewarded. this repository does not hold that deposit.
 
 the team describes operator uplift as a goal accountability app with over 2,000 users. this note does not remeasure that, and it does not claim that those users have tried this reviewer.
 
@@ -31,6 +33,13 @@ no price is set here. no acquisition spend is planned here. the channel is the h
 - a yugos key, and whatever credit that console requires, so subnet 34 can write a rubric
 - a decision about the central fallback. with no central key, a subnet failure fails closed. that is safe for a prototype and harsh for a daily streak, so a production switch needs an explicit central endpoint or an explicit choice to fail closed
 - a look at real photos by a person, because the mock client does not see pixels and the sample payload is not a judgment
+
+## what's next
+
+1. a private trial on real photos, with the current reviewer kept beside this one. no accuracy number exists until a person reads that set.
+2. if the verdicts are readable, turn the subnet path on for a few visual goals inside the app. the fallback stays on.
+3. a validator hotkey that sets weights on chain comes after those verdicts. the weights in this repo are local.
+4. the commitment deposit stays in the app. this service returns the scored verdict.
 
 ## what this note does not claim
 

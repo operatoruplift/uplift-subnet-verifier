@@ -1,29 +1,27 @@
-uplift subnet verifier. a prototype for the bittensor global hackathon, track 3, build with subnets.
+two thousand people already prove a goal with a photo. this check decides if they get rewarded.
 
-operator uplift is a goal accountability app. the team says it has over 2,000 users.
+operator uplift is a goal accountability app. the team describes over two thousand users. a person sets a commitment deposit on a goal, then sends a live photo. one hosted model used to make the whole call.
 
-each day, a person sends a live photo as proof of a goal. an ai reviewer checks that photo against the goal rules and returns a verdict with a reason.
+a proof verdict is a job miners can compete for. subnet 34 writes the rubric and never sees the photo. subnet 64 looks at the photo. the validator gives that answer weight, and it gives none to a rubber stamp or a replay.
 
-today that review depends on one hosted model. this prototype asks two bittensor subnets to share the work, and it stores a hash of what they return.
+subnet 34 is yugos. it reads the rules and writes the checks. the photo stays out.
 
-subnet 34 is yugos. it reads the rules and writes a rubric. the photo is not sent to subnet 34.
+subnet 64 is chutes. it returns pass or fail, with a reason, and it has to commit to the image hash.
 
-subnet 64 is chutes. it looks at the photo and returns pass or fail, a confidence, and a reason.
+the validator scores that answer. a rubber stamp and a replay are local traps, not extra subnets. they should leave with weight zero.
 
-the result records the subnet and the netuid, a sha256 of the raw response, and a verdict hash beside it.
+this recording uses mock subnet answers. no miner saw the photo. the page says so. the scores are still the real validator.
 
-if subnet 64 times out, or the answer cannot be read, a central reviewer takes over.
-
-this run uses mock subnet responses until api keys are added. no miner saw this photo. the page says so.
-
-here is the local demo. you give it a photo, a goal, and the rules.
+here is the local proof check. a photo, a goal, and the rules.
 
 the sample image is generated. it is not a real proof photo. the goal is a morning run. the rules ask that the person is outside, and that shoes are visible.
 
-the review comes back as fail, on the mock path. the banner says no subnet saw the photo. chutes, netuid 64, is the answerer.
+the verdict is fail, on the mock path. chutes, netuid 64, holds the whole weight. the rubber stamp failed the blank control. the replay committed to a different image.
 
-yugos, netuid 34, wrote the rubric. the response hash and the verdict hash are both on the page.
+yugos, netuid 34, wrote the rubric. the response hash and the verdict hash sit under the round. these weights are not set on chain.
 
-next, simulate a timeout before the vision call. the path is fallback. subnet 64 did not answer. with no central key, the reviewer fails closed, so the photo does not pass.
+the same round, in the dark theme.
 
-add a chutes key and a yugos key to call the live subnets. until then, the mock path stays labeled, so a sample answer is not mistaken for a live review.
+simulate a timeout before the vision call. the path is fallback. subnet 64 did not answer. with no central key, the reviewer fails closed, so the photo does not pass, and no miner gets the weight.
+
+next is a private trial on real photos. the current reviewer stays beside it. weights here are local until a validator can set them on chain.

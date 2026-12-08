@@ -12,10 +12,10 @@ from uplift_verifier.chat import (
     completion_body,
     image_message,
     mock_completion,
-    short_hash,
 )
 from uplift_verifier.config import CHUTES_NETUID, DEFAULT_CHUTES_MODEL
 from uplift_verifier.errors import ConfigError, SubnetError, SubnetHTTPError, UnusableOutput
+from uplift_verifier.hashing import sha256_hex
 from uplift_verifier.http_client import Transport, UrllibTransport, decode_json, encode_json
 from uplift_verifier.parse import parse_verdict_text
 from uplift_verifier.prompts import VISION_SYSTEM, vision_user_text
@@ -43,7 +43,7 @@ class ChutesClient:
 
     def complete(self, goal: str, rules: list[str], rubric: dict, image: bytes, mime: str) -> tuple[bytes, dict, str]:
         if not self.live:
-            raw = mock_verdict_body(self.settings.chutes_model, goal, image)
+            raw = mock_verdict_body(self.settings.chutes_model, goal, image, rules)
             return raw, verdict_from_body(raw), "mock"
         if not self.settings.chutes_api_key:
             raise ConfigError("CHUTES_API_KEY is required when UPLIFT_MODE=live")
@@ -68,7 +68,7 @@ class ChutesClient:
             model=self.settings.chutes_model,
             messages=image_message(
                 VISION_SYSTEM,
-                vision_user_text(goal, rules, rubric),
+                vision_user_text(goal, rules, rubric, sha256_hex(image)),
                 image,
                 mime,
             ),
@@ -117,15 +117,20 @@ def verdict_from_body(raw: bytes) -> dict:
     return parse_verdict_text(text)
 
 
-def mock_verdict_body(model: str, goal: str, image: bytes) -> bytes:
+def mock_verdict_body(
+    model: str, goal: str, image: bytes, rules: list[str] | None = None
+) -> bytes:
+    digest = sha256_hex(image)
+    named = "; ".join(rules) if rules else "none given"
     verdict = {
         "outcome": "fail",
-        "confidence": 0.0,
+        "confidence": 0.42,
         "reasoning": (
             "mock subnet 64 client. no miner saw this photo. "
-            f"image sha256 starts with {short_hash(image)}. goal was {goal}. "
-            "set CHUTES_API_KEY to request a live verdict."
+            f"goal was {goal}. checks named: {named}. "
+            f"image hash starts with {digest[:8]}."
         ),
+        "image_sha256": digest,
     }
     return mock_completion(
         model=model,

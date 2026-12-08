@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uplift proof check</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #e6dfd2;
+    --bg-glow: #f4efe6;
+    --ink: #1b1814;
+    --muted: #5c564c;
+    --line: #d9d0c2;
+    --card: #fffdf9;
+    --accent: #0d6844;
+    --accent-soft: #e4f3eb;
+    --fail: #8a3329;
+    --fail-soft: #f8ece8;
+    --track: #e4dccf;
+    --fill: #0d6844;
+    --shadow: 0 18px 50px rgba(48, 36, 16, 0.08);
+    --sans: Inter, "Segoe UI", sans-serif;
+    --serif: "Iowan Old Style", Palatino, Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #101210;
+    --bg-glow: #181b17;
+    --ink: #f3efe6;
+    --muted: #b7b1a4;
+    --line: #31362e;
+    --card: #1b1e1a;
+    --accent: #8fd0ae;
+    --accent-soft: #1a3328;
+    --fail: #f0b2a6;
+    --fail-soft: #3a2420;
+    --track: #2a2e28;
+    --fill: #8fd0ae;
+    --shadow: none;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(900px 420px at 0% -10%, var(--bg-glow), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 28px 8px;
+  }
+  .brand { display: flex; gap: 12px; align-items: center; }
+  .mark {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--accent);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+  }
+  .brand p { margin: 0; }
+  .kicker { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: 28px; margin: 0; letter-spacing: -0.03em; }
+  .tools { display: flex; gap: 8px; align-items: center; }
+  .pill, button.ghost {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font: 13px var(--sans);
+  }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .lede {
+    margin: 2px 28px 10px;
+    max-width: 820px;
+    color: var(--muted);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+    gap: 16px;
+    padding: 0 28px 28px;
+    align-items: start;
+  }
+  form, .board {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+  }
+  form { padding: 16px; }
+  .board {
+    padding: 14px 16px 12px;
+    max-height: calc(100vh - 148px);
+    overflow: auto;
+  }
+  label { display: block; margin-top: 12px; font-size: 13px; color: var(--muted); }
+  input[type=text], textarea {
+    width: 100%;
+    margin-top: 4px;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink);
+    font: 15px var(--sans);
+  }
+  textarea { min-height: 72px; resize: vertical; }
+  .preview {
+    height: 112px;
+    border-radius: 12px;
+    border: 1px dashed var(--line);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.03);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .preview img { width: 100%; height: 100%; object-fit: cover; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
+  .row label { margin: 0; display: flex; gap: 6px; align-items: center; color: var(--ink); font-size: 14px; }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+  label.secondary { display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+  button.secondary { white-space: nowrap; }
+  .sr-file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+  button.primary {
+    background: var(--ink);
+    color: var(--bg);
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 16px;
+    font: 600 14px var(--sans);
+  }
+  :root[data-theme="dark"] button.primary { color: #141614; }
+  button.secondary {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 9px 12px;
+    font: 14px var(--sans);
+  }
+  #status { margin: 10px 0 0; min-height: 1.2em; font-size: 14px; }
+  .error { color: var(--fail); }
+  .banner {
+    background: var(--accent-soft);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  #outcome {
+    font-family: var(--serif);
+    font-size: 48px;
+    line-height: 0.9;
+    margin: 0 0 8px;
+    letter-spacing: -0.04em;
+  }
+  #reasoning {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .pass { color: var(--accent); }
+  .fail { color: var(--fail); }
+  #reasoning { margin: 0 0 8px; font-size: 17px; }
+  #selected { margin: 0 0 12px; color: var(--muted); }
+  .facts { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .mono { font-family: var(--mono); font-size: 12px; word-break: break-all; }
+  h3 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
+  #checks { margin: 0; padding-left: 18px; }
+  .miner {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+  .miner.winner { border-color: var(--accent); background: var(--accent-soft); }
+  .miner-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .miner h4 { margin: 0; font-size: 16px; }
+  .miner .meta, .because, #round-notes, .quiet { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .track { height: 6px; border-radius: 99px; background: var(--track); margin: 8px 0; overflow: hidden; }
+  .fill { height: 100%; background: var(--fill); width: 0; }
+  .hash p { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; }
+  td { border-top: 1px solid var(--line); padding: 6px 4px 6px 0; vertical-align: top; font-size: 13px; }
+  .waiting h2 { font-family: var(--serif); font-weight: 500; font-size: 34px; letter-spacing: -0.03em; margin: 8px 0; }
+  .steps { margin: 0; padding-left: 18px; color: var(--muted); }
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; }
+    .board { max-height: none; }
+    header { flex-direction: column; align-items: flex-start; }
+    header, .lede, .layout { padding-left: 16px; padding-right: 16px; }
+    h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark" aria-hidden="true"></div>
+    <div>
+      <p class="kicker">operator uplift</p>
+      <h1>proof check</h1>
+    </div>
+  </div>
+  <div class="tools">
+    <span class="pill" id="mode">mode</span>
+    <button class="ghost" id="theme" type="button">dark theme</button>
+  </div>
+</header>
+<p class="lede">subnet 34 writes the rubric. subnet 64 looks at the photo. the validator gives that answer weight only when it binds the image, fails a blank control, and is not a copy or a rubber stamp. in the app, a passing proof is how a person gets rewarded on a commitment deposit. this page does not hold one.</p>
+<div class="layout">
+  <form id="form">
+    <div class="preview" id="frame"><span id="frame-label">no photo yet</span><img id="preview" alt="chosen photo" hidden></div>
+    <div class="actions">
+      <button class="secondary" id="sample" type="button">use the sample image</button>
+      <label class="secondary" for="photo">upload a photo</label>
+      <input id="photo" class="sr-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp" aria-label="photo">
+    </div>
+    <label>goal
+      <input id="goal" type="text" value="morning run" maxlength="200">
+    </label>
+    <label>rules, one per line
+      <textarea id="rules">the person is outside
+shoes are visible</textarea>
+    </label>
+    <div class="row">
+      <label><input id="timeout" type="checkbox"> simulate a subnet timeout</label>
+      <label><input id="fixture" type="checkbox"> use the sample subnet answer</label>
+    </div>
+    <button class="primary" type="submit">review</button>
+    <p id="status"></p>
+  </form>
+  <section class="board" id="board">
+    <div id="waiting" class="waiting">
+      <p class="kicker">the round</p>
+      <h2>three answers. one weight.</h2>
+      <ol class="steps">
+        <li>subnet 34 turns the rules into a rubric. the photo stays here.</li>
+        <li>subnet 64 returns a verdict bound to the image hash, then a blank control it should fail.</li>
+        <li>a rubber stamp and a replay are local traps. they are not subnets, and they should leave with weight zero.</li>
+      </ol>
+    </div>
+    <div id="result" hidden>
+      <div id="banner" class="banner" hidden></div>
+      <h2 id="outcome"></h2>
+      <p id="reasoning"></p>
+      <p id="selected"></p>
+      <div class="facts">
+        <span>confidence <span id="confidence" class="mono"></span></span>
+        <span>path <span id="path" class="mono"></span></span>
+        <span id="who" class="mono"></span>
+      </div>
+      <h3>rubric <span id="rubric-source"></span></h3>
+      <ul id="checks"></ul>
+      <h3>miners</h3>
+      <div id="market"></div>
+      <p id="round-notes"></p>
+      <h3>hashes</h3>
+      <div class="hash">
+        <p class="quiet">response sha256</p>
+        <p id="response-hash" class="mono"></p>
+        <p class="quiet">verdict sha256</p>
+        <p id="verdict-hash" class="mono"></p>
+      </div>
+      <h3>attempts</h3>
+      <table id="attempts"></table>
+    </div>
+  </section>
+</div>
+<script>
+const root = document.documentElement;
+const FLAG = {
+  failed_control: "did not fail the blank control",
+  no_control: "no blank control on this answer",
+  missing_commitment: "did not commit to this image",
+  unbound_image: "committed to a different image",
+  rubber_stamp: "rubber stamp",
+  copied_reasoning: "copied reasoning",
+  duplicate_body: "duplicate response",
+  no_answer: "no answer",
+  empty_reasoning: "empty reasoning",
+  bad_outcome: "outcome was not pass or fail"
+};
+
+function applyTheme(theme) {
+  const next = theme === "dark" ? "dark" : "light";
+  root.dataset.theme = next;
+  document.querySelector("#theme").textContent = next === "dark" ? "light theme" : "dark theme";
+  localStorage.setItem("uplift-theme", next);
+}
+const params = new URLSearchParams(location.search);
+applyTheme(params.get("theme") || localStorage.getItem("uplift-theme") || "light");
+document.querySelector("#theme").addEventListener("click", () => {
+  applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
+});
+
+fetch("/api/health").then((res) => res.json()).then((health) => {
+  const live = health.chutes && health.chutes.live;
+  document.querySelector("#mode").textContent = live ? "subnet 64 live" : "subnet 64 mock";
+}).catch(() => {
+  document.querySelector("#mode").textContent = "mode unknown";
+});
+
+const form = document.querySelector("#form");
+const status = document.querySelector("#status");
+const preview = document.querySelector("#preview");
+const frameLabel = document.querySelector("#frame-label");
+
+function showFile(file) {
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+  frameLabel.hidden = true;
+}
+
+document.querySelector("#sample").addEventListener("click", async () => {
+  status.textContent = "loading sample image";
+  status.className = "";
+  const res = await fetch("/sample-proof.png");
+  const blob = await res.blob();
+  const file = new File([blob], "sample-proof.png", {type: "image/png"});
+  const transfer = new DataTransfer();
+  transfer.items.add(file);
+  document.querySelector("#photo").files = transfer.files;
+  showFile(file);
+  status.textContent = "sample image ready. it is a generated picture, not a real proof photo.";
+});
+document.querySelector("#photo").addEventListener("change", () => {
+  const file = document.querySelector("#photo").files[0];
+  if (file) showFile(file);
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  status.className = "";
+  const file = document.querySelector("#photo").files[0];
+  if (!file) {
+    status.textContent = "choose a photo first";
+    status.className = "error";
+    return;
+  }
+  const rules = document.querySelector("#rules").value.split(/\n/).map((line) => line.trim()).filter(Boolean);
+  status.textContent = "reviewing";
+  const image_base64 = await blobToBase64(file);
+  const payload = {
+    goal: document.querySelector("#goal").value,
+    rules,
+    image_base64,
+    force_timeout: document.querySelector("#timeout").checked,
+    use_fixture: document.querySelector("#fixture").checked
+  };
+  const res = await fetch("/api/review", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload)
+  });
+  const body = await res.json();
+  if (!res.ok) {
+    status.textContent = body.error || "review failed";
+    status.className = "error";
+    return;
+  }
+  status.textContent = "done";
+  show(body);
+});
+
+function blobToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+function show(body) {
+  document.querySelector("#waiting").hidden = true;
+  const result = document.querySelector("#result");
+  result.hidden = false;
+  const outcome = document.querySelector("#outcome");
+  outcome.textContent = body.outcome;
+  outcome.className = body.outcome === "pass" ? "pass" : "fail";
+  document.querySelector("#reasoning").textContent = body.reasoning;
+  document.querySelector("#confidence").textContent = String(body.confidence);
+  document.querySelector("#path").textContent = body.path;
+  const who = body.answered_by;
+  const net = who.netuid === null || who.netuid === undefined ? "none" : String(who.netuid);
+  document.querySelector("#who").textContent = who.subnet + " netuid " + net;
+  document.querySelector("#response-hash").textContent = who.response_sha256 || "none";
+  document.querySelector("#verdict-hash").textContent = body.verdict_sha256;
+  const banner = document.querySelector("#banner");
+  banner.hidden = false;
+  banner.textContent = bannerText(body);
+  document.querySelector("#rubric-source").textContent = body.rubric && body.rubric.source ? "from " + body.rubric.source : "";
+  const checks = document.querySelector("#checks");
+  checks.replaceChildren();
+  for (const check of (body.rubric && body.rubric.checks) || []) {
+    const item = document.createElement("li");
+    item.textContent = check;
+    checks.appendChild(item);
+  }
+  const round = body.round || {miners: [], notes: "", selected_miner: null};
+  const selected = document.querySelector("#selected");
+  if (round.selected_miner) {
+    const winner = (round.miners || []).find((miner) => miner.miner_id === round.selected_miner);
+    selected.textContent = "the validator puts the weight on " + (winner ? winner.label : round.selected_miner) + ".";
+  } else if (round.reject_reason) {
+    selected.textContent = "no miner cleared the bar. " + round.reject_reason + ".";
+  } else {
+    selected.textContent = "";
+  }
+  const market = document.querySelector("#market");
+  market.replaceChildren();
+  for (const miner of round.miners || []) {
+    market.appendChild(minerCard(miner, miner.miner_id === round.selected_miner));
+  }
+  document.querySelector("#round-notes").textContent = round.notes || "";
+  const table = document.querySelector("#attempts");
+  table.replaceChildren();
+  for (const attempt of body.attempts || []) {
+    const row = document.createElement("tr");
+    const left = document.createElement("td");
+    const right = document.createElement("td");
+    left.textContent = attempt.role + " " + attempt.subnet + " " + attempt.path + (attempt.ok ? "" : " failed");
+    right.textContent = attempt.response_sha256 || attempt.error || "";
+    right.className = "mono";
+    row.append(left, right);
+    table.appendChild(row);
+  }
+  document.querySelector("#board").scrollTop = 0;
+}
+
+function bannerText(body) {
+  if (body.path === "mock") {
+    return "mock subnet answers. no miner saw this photo. the validator still scored the round, and the weights are not set on chain.";
+  }
+  if (body.path === "fixture") {
+    return "this is the sample payload shipped with the demo. it is not a judgment of this photo, and it is not a miner round.";
+  }
+  if (body.path === "live") {
+    return "live subnet answers. the weights on this page are still local. they are not set on chain.";
+  }
+  if (body.path === "fallback") {
+    const reason = body.fallback_reason || "subnet 64 did not produce a verdict";
+    if (reason === "timed out") {
+      return "subnet 64 timed out before the vision call. the centralized reviewer answered instead. no miner gets the weight.";
+    }
+    if (reason.indexOf("http ") === 0) {
+      return "subnet 64 returned " + reason + ". the centralized reviewer answered instead.";
+    }
+    return reason + ". the centralized reviewer answered instead.";
+  }
+  return "";
+}
+
+function minerCard(miner, winner) {
+  const card = document.createElement("article");
+  card.className = "miner" + (winner ? " winner" : "");
+  card.dataset.miner = miner.miner_id;
+  const top = document.createElement("div");
+  top.className = "miner-top";
+  const title = document.createElement("h4");
+  title.textContent = miner.label || miner.miner_id;
+  const weight = document.createElement("span");
+  weight.className = "mono";
+  weight.textContent = "u16 " + miner.weight_u16;
+  top.append(title, weight);
+  const meta = document.createElement("p");
+  meta.className = "meta";
+  meta.textContent = miner.source === "harness"
+    ? "local harness. not a subnet."
+    : (miner.subnet || "miner") + " netuid " + (miner.netuid == null ? "none" : miner.netuid) + " " + (miner.path || "");
+  const track = document.createElement("div");
+  track.className = "track";
+  const fill = document.createElement("div");
+  fill.className = "fill";
+  const width = Math.max(0, Math.min(100, Math.round((miner.weight || 0) * 100)));
+  fill.style.width = width + "%";
+  track.appendChild(fill);
+  const because = document.createElement("p");
+  because.className = "because";
+  because.textContent = becauseText(miner);
+  card.append(top, meta, track, because);
+  return card;
+}
+
+function becauseText(miner) {
+  if (miner.flags && miner.flags.length) {
+    return miner.flags.map((flag) => FLAG[flag] || flag).join(". ");
+  }
+  const parts = [];
+  parts.push(miner.saw_image ? "live look at the photo" : "mock answer. it did not see the pixels");
+  if (miner.control_ok) parts.push("blank control was a fail");
+  const coverage = miner.components && miner.components.coverage;
+  if (coverage === 1) parts.push("covers every check");
+  else if (coverage != null) parts.push("rubric coverage " + coverage);
+  return parts.join(". ");
+}
+</script>
+</body>
+</html>

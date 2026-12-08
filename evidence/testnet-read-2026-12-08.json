@@ -1,0 +1,16 @@
+{
+  "observed_at": "2026-12-08T18:13:08Z",
+  "endpoint": "wss://test.finney.opentensor.ai:443",
+  "network": "test",
+  "system_chain": "Bittensor",
+  "system_name": "Subtensor Node",
+  "block_number": 8617593,
+  "block_number_hex": "0x837e79",
+  "parent_hash": "0xd0366ad9340897d812acbf7b7096ad28a2156e61f26513bffd90ed7d410bc623",
+  "extrinsics_root": "0xe428b9632e3f8037c901fec46b268cd97e460f40a82f8bf8d101b2c5203498de",
+  "finalized_head": "0xbaf8220dd419cf7e7185fba0b39650be1721a2498fcfe2dc934f4fad2dde7ef7",
+  "registered_subnet": false,
+  "set_weights": false,
+  "wallet_used": false,
+  "note": "read only. this process did not create a wallet, register a subnet, or set weights."
+}
