@@ -10,6 +10,7 @@ from typing import Protocol
 from uplift_verifier.chat import bearer, completion_body, image_message
 from uplift_verifier.chat import assistant_text
 from uplift_verifier.errors import SubnetHTTPError
+from uplift_verifier.hashing import sha256_hex
 from uplift_verifier.http_client import Transport, UrllibTransport, encode_json
 from uplift_verifier.parse import parse_verdict_text
 from uplift_verifier.prompts import VISION_SYSTEM, vision_user_text
@@ -59,7 +60,7 @@ class OpenAICompatibleReviewer:
             model=self.settings.central_model,
             messages=image_message(
                 VISION_SYSTEM,
-                vision_user_text(goal, rules, rubric),
+                vision_user_text(goal, rules, rubric, sha256_hex(image)),
                 image,
                 mime,
             ),

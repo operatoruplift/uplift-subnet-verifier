@@ -33,6 +33,31 @@ def _chunk(tag: bytes, payload: bytes) -> bytes:
     )
 
 
+def control_png(seed: bytes) -> bytes:
+    """a flat frame the validator expects a miner to fail.
+
+    the color comes from the proof photo, so it is not a single file
+    a miner can special-case by name. the generator is in this repo,
+    so the gate catches an always-pass answer. it is not a hidden audit.
+    """
+    size = 32
+    red = 180 + ((seed[0] if seed else 0) % 40)
+    green = 180 + ((seed[1] if len(seed) > 1 else 0) % 40)
+    blue = 176 + ((seed[2] if len(seed) > 2 else 0) % 40)
+    raw = bytearray()
+    for _y in range(size):
+        raw.append(0)
+        for _x in range(size):
+            raw.extend((red, green, blue))
+    ihdr = struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + _chunk(b"IHDR", ihdr)
+        + _chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+        + _chunk(b"IEND", b"")
+    )
+
+
 def sample_png(size: int = 64) -> bytes:
     """a small generated png so the demo has a file to upload.
 

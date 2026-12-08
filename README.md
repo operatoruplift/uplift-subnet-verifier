@@ -1,56 +1,66 @@
-# uplift subnet verifier
+# The photo that proves a goal now gets a scored verdict.
 
-a small mit licensed service for the bittensor global hackathon, track 3, build with bittensor subnets.
+Subnet 34 writes the rubric. Subnet 64 looks at the photo. A validator gives that answer weight, and it gives none to a rubber stamp or a replay.
 
-someone sends a photo and the rules for a goal. the service asks subnet 34 (yugos) to turn those rules into a rubric, then asks subnet 64 (chutes) to look at the photo and return a verdict. if chutes times out or the body cannot be read as a verdict, a pluggable centralized reviewer answers instead.
+Operator Uplift, track 3 of the Bittensor Global Hackathon. HackQuest: https://www.hackquest.io/hackathons/2026-Bittensor-Global-Hackathon
 
-the verdict object has an outcome (`pass` or `fail`), a confidence from 0 to 1, reasoning, the subnet and netuid that answered, a sha256 of that raw response, and a verdict hash.
+The pitch, the demo flow, and the go-to-market note a judge can lift are in [SUBMISSION.md](SUBMISSION.md).
 
-hackquest page: https://www.hackquest.io/hackathons/2026-Bittensor-Global-Hackathon
+## The problem
 
-the hackquest page lists the hackathon as 27 november 2026 to 12 january 2027. the brief for this prototype asked for a working checkpoint during 13 to 22 december 2026.
+Operator Uplift is a goal accountability app. A person chooses a commitment and sends a daily photo as proof. A reviewer says pass or fail, and it says why.
 
-## what existed before vs built during the hackathon
+On a funded challenge, that person sets aside a commitment deposit. A passing proof is how they get rewarded. This service does not hold the deposit.
 
-operator uplift (https://operatoruplift.com) is a goal accountability app. a person sends a daily photo as proof. a reviewer checks the photo against the goal rules and returns a verdict with reasoning. the team describes the app as having over 2,000 users. this repository does not include that app, and it does not remeasure that figure. the main product repo is private.
+Until this build, one hosted model was the whole decision. It can be down. It can change. It can start passing photos that should fail. The reason a person would later ask about is a chat window, not a hash.
 
-this repository was created for the hackathon. the work in it is new:
+## Why Bittensor
 
-- the chutes client (subnet 64) that sends the photo
-- the yugos client (subnet 34) that writes the rubric and does not receive the photo
-- the verdict hash and the raw response hash
-- the pluggable central fallback
-- the local demo page and the command line
-- the tests and these docs
+A proof verdict is a commodity miners can compete to produce. A validator can check the shape of the work without trusting one lab.
 
-## architecture
+Subnet 34, Yugos, is the rubric. It receives the goal and the rules. It does not receive the photo, because a router should not see the proof image.
 
+Subnet 64, Chutes, is the vision step. The public model list shows image input, and the client refuses to send the photo if the chosen model is not on that list as a vision model.
+
+The validator then does the part a single API call does not. The miner must echo the image hash. It must fail a blank control frame. A copied reason does not inherit someone else's weight. A rubber stamp scores zero. The weights are quantized to the u16 total a Bittensor validator would submit, 65535. This build computes them and does not set them on chain. No miner gets rewarded from this page.
+
+On 8 December 2026 this environment opened `wss://test.finney.opentensor.ai:443`. The node reported chain Bittensor at block 8617593. No wallet was used. No subnet was registered. No weights were set. See `evidence/testnet-read-2026-12-08.json`.
+
+Track 1 asks for a live testnet netuid. That netuid was not created, so this entry is track 3. The rubber stamp and the replay are local traps. They are not a third subnet, and they cannot become the published verdict.
+
+There is no measured accuracy, latency, or cost number. None is claimed. Provider prices are not repeated here as results.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  person[Person sends a photo and the goal rules]
+  sn34[Subnet 34 Yugos writes a rubric. The photo is not sent.]
+  sn64[Subnet 64 Chutes returns a verdict bound to the image hash]
+  control[That miner must also fail a blank control]
+  traps[Rubber stamp and replay are local traps, not subnets]
+  val[Validator assigns u16 weights that sum to 65535]
+  ok{Does the subnet miner clear 0.45?}
+  publish[Publish the verdict, the subnet, and both hashes]
+  fall[Central reviewer, or fail closed]
+  person --> sn34 --> sn64 --> control --> val
+  traps --> val
+  val --> ok
+  ok -->|yes| publish
+  ok -->|no| fall
 ```
-photo + goal rules
-        |
-        v
-subnet 34 yugos          text only. returns a rubric.
-        |                if this call fails, a local copy of the rules is used.
-        v
-subnet 64 chutes         photo + rubric. returns pass or fail.
-        |
-        | timeout, http error, or unusable body
-        v
-central reviewer         pluggable. not a subnet.
-        |                default reviewer fails closed.
-        v
-verdict object
-```
 
-yugos and chutes are different jobs. yugos decides what the photo must show. chutes looks at the photo. a failure from yugos does not by itself switch to the central reviewer. only the vision step does.
+A clean answer in the tests scores 0.9625. The full gates, the point split, and the worked example are in [docs/incentive.md](docs/incentive.md). Which subnets were considered and not used is in [docs/subnets.md](docs/subnets.md).
 
-the central reviewer is a python object with a `review` method. `OpenAICompatibleReviewer` calls any chat endpoint you configure. `FailClosedReviewer` is the default when no central key is set. it returns `fail` and says that no central reviewer is configured. it does not pretend it saw the photo.
+Yugos failing does not by itself switch to the central reviewer. The service keeps a local copy of the rules and still asks Chutes. Only the vision step, or a vision answer that fails the bar, takes the fallback.
 
-### hashes
+The central reviewer is any object with a `review` method. `OpenAICompatibleReviewer` calls a chat endpoint you configure. `FailClosedReviewer` is the default. It returns fail and says that no central reviewer is configured. It does not pretend it saw the photo, and it receives no miner weight.
+
+### Hashes
 
 `response_sha256` is the sha256 of the raw response bytes that produced the answer.
 
-`verdict_sha256` is the sha256 of a canonical json object. the keys are sorted and there are no extra spaces. the fields are:
+`verdict_sha256` is the sha256 of a canonical JSON object. The keys are sorted and there are no extra spaces. The fields are:
 
 - `confidence`, a 4 decimal string such as `0.7500`
 - `image_sha256`
@@ -61,49 +71,39 @@ the central reviewer is a python object with a `review` method. `OpenAICompatibl
 - `rubric_response_sha256` (empty when subnet 34 returned no body)
 - `subnet`
 
-the two hashes are separate. the raw body can be hashed again later. the verdict hash covers the decision that was published, the photo, and the rubric response.
+When the vision body cannot be read, that body is still hashed on the failed attempt. The published verdict then carries the fallback body's hash.
 
-when the vision body is unusable, that body is still hashed on the failed attempt. the published verdict then carries the fallback body's hash as `answered_by.response_sha256`.
+### Modes
 
-### modes
-
-`UPLIFT_MODE=auto` calls a subnet only when its key is set. otherwise that step uses a mock client.
+`UPLIFT_MODE=auto` calls a subnet only when its key is set. Otherwise that step uses a mock client.
 
 `mock` never calls the network. `live` requires the keys.
 
-mock bodies use the chat completion shape documented for these apis: `choices[0].message.content` holds a json object. the result path is `mock`, so a mock answer is not labeled as a live miner.
+Mock bodies use the chat completion shape these APIs document. The path is `mock`, so a mock answer is not labeled as a live miner. The mock client fails closed and says it did not see the photo. The validator still scores that labeled answer, which is why the demo can show a weight without pretending a miner looked at pixels.
 
-the sample answer (`--fixture`, or the checkbox on the demo) is a fixed payload. the page says it is not a judgment of the uploaded photo.
+The sample answer (`--fixture`, or the checkbox on the page) is a fixed payload. It is not a miner round, and the page says it is not a judgment of the uploaded photo.
 
-this service caps photos at 4 mb. that cap is local. it is not a limit measured from either subnet.
+Photos are capped at 4 MB locally. That cap was not measured from either subnet.
 
-## setup
-
-python 3.11 or newer.
+## Demo flow
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
-cp .env.example .env
 pytest
-```
-
-no keys are required for the tests or the mock demo. do not put real keys in the repo.
-
-## demo
-
-```bash
 python -m uplift_verifier serve
 ```
 
-open http://127.0.0.1:8765
+Open http://127.0.0.1:8765
 
-the page listens on localhost. do not expose it while a key is set. anyone who can open the page can spend that key.
+1. Click `use the sample image`, then `review`.
+2. Read the banner. On a mock run it says no miner saw the photo.
+3. Chutes, netuid 64, should hold u16 `65535`. The rubber stamp failed the blank control. The replay committed to a different image. Both hold `0`.
+4. Use the theme control. The same round is in the dark theme.
+5. Check `simulate a subnet timeout` and review again. The path is `fallback`. With no central key the photo does not pass, and no miner gets the weight.
 
-click `use the sample image`, then `review`. the sample is a generated png, not a real proof photo. for a meaningful live check, use your own photo after the keys are set.
-
-one photo from the command line:
+One photo from the command line:
 
 ```bash
 python -m uplift_verifier review \
@@ -115,59 +115,72 @@ python -m uplift_verifier review \
 
 `--force-timeout` skips the vision call and shows the fallback. `--fixture` prints the sample answer.
 
-`python -m uplift_verifier probe` reads the public chutes model list and says whether keys are present. it does not print key values, and it does not send a photo.
+`python -m uplift_verifier probe` reads the public Chutes model list and says whether keys are present. It does not print key values, and it does not send a photo.
 
-## what runs live, and what is mocked
+The page listens on localhost. Do not expose it while a key is set. Anyone who can open the page can spend that key.
 
-on 6 december 2026 this environment had no chutes key and no yugos key, so no photo was sent to either api.
+## Impact
 
-what was called:
+The team describes Operator Uplift as having over 2,000 users. This repository does not remeasure that, and those users have not been run through this verifier.
 
-- `GET https://llm.chutes.ai/v1/models` returned 200. the body listed 29 models, 18 of them with `image` in `input_modalities`. `Qwen/Qwen3.5-27B-TEE` listed `text` and `image`, plus `json_mode`.
-- `POST https://llm.chutes.ai/v1/chat/completions` without a key returned 401 and `{"error":"Missing or invalid auth header"}`.
+The public site, checked 8 December 2026, offers free seven-day challenges with no deposit. An optional membership is listed for when checkout is available. A circle plan is listed at $29.99 per month and is marked not available to purchase yet. The site says public mainnet is not open yet.
+
+The channel is the app people already open. This check is what would sit in front of the commitment deposit. It is not wired into the app in this repository.
+
+## What's next
+
+1. A private trial: real photos, both keys, the current reviewer kept beside this one. No accuracy number exists until that set is read by a person.
+2. If the verdicts are readable, turn the subnet path on for a few visual goals. The fallback stays on.
+3. A validator hotkey that sets weights on chain comes after those verdicts, not before.
+4. The commitment deposit stays in the product. This service returns the scored verdict.
+
+## What existed before vs built during the hackathon
+
+Operator Uplift (https://operatoruplift.com) already had the app, the photo flow, and a reviewer. The main product repo is private and is not included here.
+
+This repository was created for the hackathon. The work in it is new:
+
+- the Chutes client (subnet 64) and the Yugos client (subnet 34)
+- the validator, the blank control, and the anti-gaming gates
+- u16 weights that sum to 65535, computed locally and not set on chain
+- the verdict hash and the raw response hash
+- the pluggable central fallback, which fails closed by default
+- the light and dark proof check, the command line, and the tests
+- a read-only testnet head at block 8617593, with no registration
+
+## What ran live, and what is mocked
+
+On 6 December 2026 this environment had no Chutes key and no Yugos key, so no photo was sent.
+
+What was called that day:
+
+- `GET https://llm.chutes.ai/v1/models` returned 200. The body listed 29 models, 18 of them with `image` in `input_modalities`. `Qwen/Qwen3.5-27B-TEE` listed `text` and `image`, plus `json_mode`.
+- `POST https://llm.chutes.ai/v1/chat/completions` without a key returned 401.
 - `POST https://api.yugos.ai/v1/chat/completions` without a key returned 401.
 - `GET https://api.yugos.ai/v1/models` without a key returned 401.
 
-those results are saved in `evidence/`. one probe is not an uptime measurement.
+Those results are in `evidence/`. One probe is not an uptime measurement.
 
-with keys in the environment, `auto` mode sends live requests. without keys, the same code path returns the mock bodies and labels the path `mock`.
+On 8 December 2026 the testnet read above succeeded. It did not send a photo and it did not register a subnet.
 
-## keys still needed
+With keys in the environment, `auto` mode sends live requests. Without keys, the same code path returns the mock bodies and labels the path `mock`.
 
-- `CHUTES_API_KEY` from the chutes console. their docs describe keys with the prefix `cpk_`. https://chutes.ai/docs/guides/starter-guide
-- `YUGOS_API_KEY` from the yugos console. the quickstart uses model id `yugos` and says to add credit before paid requests. https://www.yugos.ai/docs
-- optional `CENTRAL_REVIEWER_API_KEY`, base url, and model, if the fallback should be a real vision endpoint. otherwise the fallback fails closed.
+## Keys
 
-a secondary profile of yugos mentions a model id `yugos/free`. this client defaults to `yugos` because that is the id in the official quickstart. set `YUGOS_MODEL` to try another id. that free id was not called from here.
+- `CHUTES_API_KEY` from the Chutes console. Their docs describe keys with the prefix `cpk_`. https://chutes.ai/docs/guides/starter-guide
+- `YUGOS_API_KEY` from the Yugos console. The quickstart uses model id `yugos` and says to add credit before live routing. https://www.yugos.ai/docs
+- optional `CENTRAL_REVIEWER_API_KEY`, base URL, and model, if the fallback should be a real vision endpoint. Otherwise the fallback fails closed.
 
-## why these subnets
+Copy `.env.example` to `.env`. Do not commit real keys.
 
-the short version is in this file. the evidence and the subnets that were not used are in `docs/subnets.md`.
+## Demo video
 
-subnet 64, chutes, is the vision step because the public model list shows image input and the docs show an openai style `image_url` part. a key is required to complete a chat call.
+`demo/hackathon-demo.mp4` is the walkthrough. It runs 2 minutes 22 seconds, with a voiceover. The hook is on screen in the first 10 seconds. The page portion uses mock subnet responses and says so. Rebuild it, with the demo server already running, by `python3 demo/make_video.py`.
 
-subnet 34, yugos, is the rubric step because its product is choosing how a request should be answered. it receives the goal text only. that is a different job from looking at the photo.
+## Tests
 
-## how to record the demo video
+`pytest` covers the request shapes, the hashes, the validator gates, the u16 weights, unusable output, timeouts, the pluggable reviewer, the blank control, and the proof check page. The tests do not call the live APIs.
 
-1. start in this repo. create the virtualenv, install, and run `pytest` so the recording shows a passing test run.
-2. run `python -m uplift_verifier serve`.
-3. open http://127.0.0.1:8765 in the browser. keep the terminal in frame.
-4. click `use the sample image`. leave the sample goal and rules. click `review`.
-5. pause on the result. the path should be `mock`. the answerer should be chutes, netuid 64. the attempts list should include yugos, netuid 34. both hashes should be visible.
-6. check `simulate a subnet timeout` and review again. the path should be `fallback`, and the vision attempt should show the timeout.
-7. optionally check `use the sample subnet answer`. the outcome can read `pass`, and the banner says it is not a judgment of the photo. say that out loud so the sample is not mistaken for a live review.
-8. stop there unless keys are configured. if they are, restart the server and review a real photo. the path should be `live`. do not film the `.env` file or the key.
-9. keep it short. one pass of the mock result and one pass of the fallback is enough to show the prototype.
+## License
 
-## demo video
-
-`demo/hackathon-demo.mp4` is the walkthrough. it runs 2 minutes 19 seconds, with a voiceover. the words on screen are lowercase. the page portion uses mock subnet responses and says so. rebuild it, with the demo server already running, by `python3 demo/make_video.py`.
-
-## tests
-
-`pytest` covers the request shapes, the hashes, unusable output, timeouts, the pluggable reviewer, and the demo page. the tests do not call the live apis.
-
-## license
-
-mit. see `LICENSE`.
+MIT. See `LICENSE`.

@@ -1,6 +1,9 @@
 import json
+import re
 
 from uplift_verifier.errors import UnusableOutput
+
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
 def strip_fences(text: str) -> str:
@@ -63,11 +66,21 @@ def parse_verdict_object(obj: dict) -> dict:
     reasoning = obj.get("reasoning")
     if not isinstance(reasoning, str) or not reasoning.strip():
         raise UnusableOutput("reasoning is empty")
+    image_sha = _optional_image_sha(obj.get("image_sha256", None))
     return {
         "outcome": outcome,
         "confidence": float(confidence),
         "reasoning": reasoning.strip(),
+        "image_sha256": image_sha,
     }
+
+
+def _optional_image_sha(value: object) -> str | None:
+    if value is None:
+        return None
+    if not isinstance(value, str) or not _HEX64.fullmatch(value.strip().lower()):
+        raise UnusableOutput("image_sha256 must be 64 hex characters")
+    return value.strip().lower()
 
 
 def parse_verdict_text(text: str) -> dict:

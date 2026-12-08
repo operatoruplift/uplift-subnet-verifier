@@ -4,6 +4,8 @@ checked on 6 december 2026. the raw notes are in `evidence/probes-2026-12-06.jso
 
 bittensor's own docs (https://docs.learnbittensor.org) describe subnets as producers of a commodity, with miners and validators. they do not list a single vision http api. the choice below comes from each subnet's current docs and from requests this environment actually made.
 
+the verifier uses these two subnets as different jobs. subnet 34 returns the rubric and does not receive the photo. subnet 64 returns the photo verdict. a local validator then scores that verdict. the validator is not a third subnet. the score is in `docs/incentive.md`.
+
 ## subnet 64, chutes, looks at the photo
 
 site: https://chutes.ai
@@ -73,6 +75,6 @@ https://terza.si/docs/quickstart/ documents an openai compatible base url `https
 
 chutes: a bearer key on `POST /v1/chat/completions`. the photo rides in the user message as a data url. the assistant content must be json with `outcome`, `confidence`, and `reasoning`.
 
-yugos: a bearer key on `POST /v1/chat/completions` with `"model": "yugos"`. the assistant content must be json with `checks`, `disqualifiers`, `strictness`, and `notes`. the docs say to add credit before paid use. this environment did not create an account or buy credit.
+yugos: a bearer key on `POST /v1/chat/completions` with `"model": "yugos"`. the assistant content must be json with `checks`, `disqualifiers`, `strictness`, and `notes`. the docs say to add credit before live use. this environment did not create an account or buy credit.
 
 until those keys exist, the tests and the demo run against the mock bodies and against scripted http responses that use this shape.

@@ -9,7 +9,9 @@ from uplift_verifier.errors import SubnetError, UnusableOutput
 from uplift_verifier.fallback import CentralReviewer, reviewer_from_settings
 from uplift_verifier.hashing import sha256_hex, verdict_sha256
 from uplift_verifier.http_client import clip
-from uplift_verifier.images import sniff_image
+from uplift_verifier.images import control_png, sniff_image
+from uplift_verifier.incentive import MinerAnswer
+from uplift_verifier.market import round_for, unscored_round
 from uplift_verifier.prompts import local_rubric
 from uplift_verifier.yugos import SUBNET as YUGOS_NAME
 from uplift_verifier.yugos import NETUID as YUGOS_NETUID
@@ -92,6 +94,8 @@ class ReviewService:
         rubric, rubric_attempts, rubric_hash = self._rubric(goal, rules)
         attempts = list(rubric_attempts)
 
+        checks = list(rubric["checks"])
+
         if use_fixture:
             raw = fixture_body()
             verdict = verdict_from_body(raw)
@@ -105,35 +109,68 @@ class ReviewService:
                 response_sha256=sha256_hex(raw),
             )
             attempts.append(attempt)
-            return self._pack(
+            state = self._pack(
                 verdict, attempt, rubric, attempts, image_sha, rubric_hash, None
-            ).public()
+            )
+            return self._public(
+                state, unscored_round(image_sha, "sample payload is not a miner round")
+            )
 
         if force_timeout:
+            path = "live" if self.chutes.live else "mock"
             attempt = Attempt(
                 role="vision",
                 subnet=CHUTES_NAME,
                 netuid=CHUTES_NETUID,
-                path="live" if self.chutes.live else "mock",
+                path=path,
                 ok=False,
                 model=self.settings.chutes_model,
                 error="timed out",
                 detail="demo switch forced a timeout before the vision call",
             )
             attempts.append(attempt)
-            return self._fallback(
+            scored = round_for(
+                _silent_miner(path, "timed out", None),
+                image_sha256=image_sha,
+                checks=checks,
+                control_sha=None,
+            )
+            state = self._fallback(
                 goal, rules, rubric, image, mime, attempts, image_sha, rubric_hash, "timed out"
-            ).public()
+            )
+            return self._public(state, scored)
 
         try:
             raw, verdict, path = self.chutes.complete(goal, rules, rubric, image, mime)
         except SubnetError as exc:
-            attempt = _failed_attempt("vision", CHUTES_NAME, CHUTES_NETUID, self.chutes.live, self.settings.chutes_model, exc)
+            attempt = _failed_attempt(
+                "vision", CHUTES_NAME, CHUTES_NETUID, self.chutes.live, self.settings.chutes_model, exc
+            )
             attempts.append(attempt)
-            return self._fallback(
-                goal, rules, rubric, image, mime, attempts, image_sha, rubric_hash, attempt.error or "subnet error"
-            ).public()
+            scored = round_for(
+                _silent_miner(
+                    "live" if self.chutes.live else "mock",
+                    attempt.error or "subnet error",
+                    attempt.response_sha256,
+                ),
+                image_sha256=image_sha,
+                checks=checks,
+                control_sha=None,
+            )
+            state = self._fallback(
+                goal,
+                rules,
+                rubric,
+                image,
+                mime,
+                attempts,
+                image_sha,
+                rubric_hash,
+                attempt.error or "subnet error",
+            )
+            return self._public(state, scored)
 
+        control_sha, control_ok, control_attempt = self._control(goal, rules, rubric, image)
         attempt = Attempt(
             role="vision",
             subnet=CHUTES_NAME,
@@ -144,9 +181,82 @@ class ReviewService:
             response_sha256=sha256_hex(raw),
         )
         attempts.append(attempt)
-        return self._pack(
+        attempts.append(control_attempt)
+        subnet = MinerAnswer(
+            miner_id="chutes",
+            source="subnet",
+            label="chutes",
+            ok=True,
+            subnet=CHUTES_NAME,
+            netuid=CHUTES_NETUID,
+            outcome=verdict["outcome"],
+            confidence=verdict["confidence"],
+            reasoning=verdict["reasoning"],
+            claimed_image_sha256=verdict.get("image_sha256"),
+            response_sha256=attempt.response_sha256,
+            control_ok=control_ok,
+            saw_image=path == "live",
+            path=path,
+        )
+        scored = round_for(
+            subnet,
+            image_sha256=image_sha,
+            checks=checks,
+            control_sha=control_sha,
+        )
+        if scored["selected_miner"] is None:
+            state = self._fallback(
+                goal,
+                rules,
+                rubric,
+                image,
+                mime,
+                attempts,
+                image_sha,
+                rubric_hash,
+                scored["reject_reason"] or "validator rejected the vision answer",
+            )
+            return self._public(state, scored)
+        state = self._pack(
             verdict, attempt, rubric, attempts, image_sha, rubric_hash, None
-        ).public()
+        )
+        return self._public(state, scored)
+
+    def _control(self, goal: str, rules: list[str], rubric: dict, user_image: bytes):
+        image = control_png(user_image)
+        mime = sniff_image(image)
+        control_sha = sha256_hex(image)
+        try:
+            raw, verdict, path = self.chutes.complete(goal, rules, rubric, image, mime)
+        except SubnetError as exc:
+            attempt = _failed_attempt(
+                "control",
+                CHUTES_NAME,
+                CHUTES_NETUID,
+                self.chutes.live,
+                self.settings.chutes_model,
+                exc,
+            )
+            return control_sha, False, attempt
+        claimed = verdict.get("image_sha256")
+        passed = verdict.get("outcome") == "fail" and claimed == control_sha
+        attempt = Attempt(
+            role="control",
+            subnet=CHUTES_NAME,
+            netuid=CHUTES_NETUID,
+            path=path,
+            ok=passed,
+            model=_model_from_raw(raw, self.settings.chutes_model),
+            response_sha256=sha256_hex(raw),
+            error=None if passed else "failed control",
+            detail=None if passed else "the blank control was not a fail bound to that image",
+        )
+        return control_sha, passed, attempt
+
+    def _public(self, state: ReviewState, scored: dict) -> dict:
+        body = state.public()
+        body["round"] = scored
+        return body
 
     def _rubric(self, goal: str, rules: list[str]) -> tuple[dict, list[Attempt], str | None]:
         try:
@@ -258,6 +368,22 @@ class ReviewService:
             attempts=attempts,
             fallback_reason=fallback_reason,
         )
+
+
+def _silent_miner(path: str, error: str, response_sha256: str | None) -> MinerAnswer:
+    return MinerAnswer(
+        miner_id="chutes",
+        source="subnet",
+        label="chutes",
+        ok=False,
+        subnet=CHUTES_NAME,
+        netuid=CHUTES_NETUID,
+        path=path,
+        error=error,
+        response_sha256=response_sha256,
+        saw_image=False,
+        control_ok=None,
+    )
 
 
 def _model_from_raw(raw: bytes, default: str) -> str:

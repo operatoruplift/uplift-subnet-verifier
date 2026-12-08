@@ -41,75 +41,61 @@ FONT_SEMI = "/usr/share/fonts/truetype/macos/Inter-SemiBold.ttf"
 # say and caption are the same words, so the voice matches the burned text.
 BEATS = [
     {
-        "id": "title",
+        "id": "hook",
         "kind": "card",
-        "kicker": "bittensor global hackathon",
-        "title": "uplift subnet verifier",
-        "body": "track 3. build with subnets.",
-        "say": "uplift subnet verifier. a prototype for the bittensor global hackathon, track 3, build with subnets.",
+        "kicker": "operator uplift",
+        "title": "the photo decides if you get rewarded.",
+        "body": "over 2,000 people already prove a goal this way.",
+        "say": "two thousand people already prove a goal with a photo. this check decides if they get rewarded.",
     },
     {
-        "id": "problem-1",
+        "id": "problem",
         "kind": "card",
         "kicker": "the problem",
-        "title": "a daily photo, checked by an ai.",
-        "body": "operator uplift is a goal accountability app. the team says it has over 2,000 users.",
-        "say": "operator uplift is a goal accountability app. the team says it has over 2,000 users.",
+        "title": "one model used to make the whole call.",
+        "body": "a person sets a commitment deposit, then sends a live photo. operator uplift is that app. the team describes over 2,000 users.",
+        "say": "operator uplift is a goal accountability app. the team describes over two thousand users. a person sets a commitment deposit on a goal, then sends a live photo. one hosted model used to make the whole call.",
     },
     {
-        "id": "problem-2",
+        "id": "why",
         "kind": "card",
-        "kicker": "the problem",
-        "title": "a daily photo, checked by an ai.",
-        "body": "each day, a person sends a live photo as proof of a goal. an ai reviewer checks it against the goal rules and returns a verdict with a reason.",
-        "say": "each day, a person sends a live photo as proof of a goal. an ai reviewer checks that photo against the goal rules and returns a verdict with a reason.",
-    },
-    {
-        "id": "problem-3",
-        "kind": "card",
-        "kicker": "the problem",
-        "title": "one hosted model is the whole decision.",
-        "body": "this prototype asks two bittensor subnets to share that review, and it stores a hash of what they return.",
-        "say": "today that review depends on one hosted model. this prototype asks two bittensor subnets to share the work, and it stores a hash of what they return.",
+        "kicker": "why bittensor",
+        "title": "miners compete. a validator can say no.",
+        "body": "subnet 34 writes the rubric and never sees the photo. subnet 64 looks at it. a rubber stamp gets no weight.",
+        "say": "a proof verdict is a job miners can compete for. subnet 34 writes the rubric and never sees the photo. subnet 64 looks at the photo. the validator gives that answer weight, and it gives none to a rubber stamp or a replay.",
     },
     {
         "id": "arch-34",
         "kind": "diagram",
         "step": 34,
-        "say": "subnet 34 is yugos. it reads the rules and writes a rubric. the photo is not sent to subnet 34.",
+        "say": "subnet 34 is yugos. it reads the rules and writes the checks. the photo stays out.",
     },
     {
         "id": "arch-64",
         "kind": "diagram",
         "step": 64,
-        "say": "subnet 64 is chutes. it looks at the photo and returns pass or fail, a confidence, and a reason.",
+        "say": "subnet 64 is chutes. it returns pass or fail, with a reason, and it has to commit to the image hash.",
     },
     {
-        "id": "arch-hash",
+        "id": "arch-val",
         "kind": "diagram",
-        "step": "hash",
-        "say": "the result records the subnet and the netuid, a sha256 of the raw response, and a verdict hash beside it.",
-    },
-    {
-        "id": "arch-fall",
-        "kind": "diagram",
-        "step": "fall",
-        "say": "if subnet 64 times out, or the answer cannot be read, a central reviewer takes over.",
+        "step": "val",
+        "say": "the validator scores that answer. a rubber stamp and a replay are local traps, not extra subnets. they should leave with weight zero.",
     },
     {
         "id": "honest",
         "kind": "card",
         "kicker": "this recording",
-        "title": "mock subnet responses.",
-        "body": "no api key is set, so no miner saw the photo. the page says so. live calls start when the keys are added.",
-        "say": "this run uses mock subnet responses until api keys are added. no miner saw this photo. the page says so.",
+        "title": "mock subnet answers. real scores.",
+        "body": "no api key is set, so no miner saw the photo. the page says so. the validator still runs.",
+        "say": "this recording uses mock subnet answers. no miner saw the photo. the page says so. the scores are still the real validator.",
     },
     {
         "id": "demo-open",
         "kind": "demo",
         "action": "ready",
-        "caption": "the local demo. a photo, a goal, and the rules.",
-        "say": "here is the local demo. you give it a photo, a goal, and the rules.",
+        "caption": "the local proof check. a photo, a goal, and the rules.",
+        "say": "here is the local proof check. a photo, a goal, and the rules.",
     },
     {
         "id": "demo-sample",
@@ -122,30 +108,37 @@ BEATS = [
         "id": "demo-mock",
         "kind": "demo",
         "action": "review",
-        "caption": "path mock. no subnet saw the photo. chutes, netuid 64, is the answerer.",
-        "say": "the review comes back as fail, on the mock path. the banner says no subnet saw the photo. chutes, netuid 64, is the answerer.",
+        "caption": "fail, on the mock path. chutes holds the weight. the rubber stamp and the replay hold zero.",
+        "say": "the verdict is fail, on the mock path. chutes, netuid 64, holds the whole weight. the rubber stamp failed the blank control. the replay committed to a different image.",
     },
     {
         "id": "demo-hash",
         "kind": "demo",
         "action": "hashes",
-        "caption": "yugos, netuid 34, wrote the rubric. response sha256 and verdict sha256 are both shown.",
-        "say": "yugos, netuid 34, wrote the rubric. the response hash and the verdict hash are both on the page.",
+        "caption": "yugos wrote the rubric. the response hash and the verdict hash are on the page. weights are not set on chain.",
+        "say": "yugos, netuid 34, wrote the rubric. the response hash and the verdict hash sit under the round. these weights are not set on chain.",
+    },
+    {
+        "id": "demo-theme",
+        "kind": "demo",
+        "action": "theme",
+        "caption": "the same round, in the dark theme.",
+        "say": "the same round, in the dark theme.",
     },
     {
         "id": "demo-fall",
         "kind": "demo",
         "action": "fallback",
-        "caption": "timeout simulated. path fallback. with no central key, the reviewer fails closed.",
-        "say": "next, simulate a timeout before the vision call. the path is fallback. subnet 64 did not answer. with no central key, the reviewer fails closed, so the photo does not pass.",
+        "caption": "timeout simulated. path fallback. no central key, so the reviewer fails closed, and no miner gets the weight.",
+        "say": "simulate a timeout before the vision call. the path is fallback. subnet 64 did not answer. with no central key, the reviewer fails closed, so the photo does not pass, and no miner gets the weight.",
     },
     {
         "id": "close",
         "kind": "card",
-        "kicker": "what goes live",
-        "title": "add the two keys.",
-        "body": "a chutes key lets subnet 64 see the photo. a yugos key lets subnet 34 write the rubric. until then, the mock path stays labeled.",
-        "say": "add a chutes key and a yugos key to call the live subnets. until then, the mock path stays labeled, so a sample answer is not mistaken for a live review.",
+        "kicker": "what's next",
+        "title": "real photos, then the app.",
+        "body": "a private trial keeps the current reviewer beside this one. weights here stay local until a validator can set them on chain.",
+        "say": "next is a private trial on real photos. the current reviewer stays beside it. weights here are local until a validator can set them on chain.",
     },
 ]
 
@@ -210,13 +203,13 @@ def render_diagram(step, path: Path) -> None:
     image, draw = new_canvas()
     draw_kicker(draw, "architecture", 70)
     title_face = font(FONT_SEMI, 48)
-    draw.text((120, 112), "two subnets, then a hash.", font=title_face, fill=INK)
+    draw.text((120, 112), "two subnets, then a validator.", font=title_face, fill=INK)
 
     boxes = [
         ("photo", "photo and goal rules", "the person sends both"),
         (34, "subnet 34, yugos", "writes the rubric. the photo is not sent."),
-        (64, "subnet 64, chutes", "looks at the photo. pass or fail, with a reason."),
-        ("hash", "recorded hashes", "subnet, netuid, response sha256, verdict hash."),
+        (64, "subnet 64, chutes", "looks at the photo and commits to the image hash."),
+        ("val", "validator", "weight for a bound answer. zero for a rubber stamp or a replay."),
     ]
     x0, box_w, box_h = 120, 1680, 130
     y = 230
@@ -230,11 +223,11 @@ def render_diagram(step, path: Path) -> None:
         draw.text((x0 + 28, y + 24), label, font=label_face, fill=INK)
         draw.text((x0 + 28, y + 72), sub, font=sub_face, fill=MUTED)
         y += box_h + 28
-        if key != "hash":
+        if key != "val":
             draw.line((W // 2, y - 28, W // 2, y), fill=MUTED, width=3)
 
     fall_active = step == "fall"
-    note = "if subnet 64 times out, or the answer cannot be read, a central reviewer takes over."
+    note = "if the subnet miner misses the bar, the fallback answers or the check fails closed."
     note_fill = AMBER if fall_active else CARD
     note_outline = AMBER_LINE if fall_active else LINE
     rounded_box(draw, (120, 930, 1800, 1020), note_fill, note_outline, 4 if fall_active else 2)
@@ -280,8 +273,16 @@ def probe_duration(path: Path) -> float:
 
 
 async def synthesize(text: str, path: Path) -> None:
-    communicate = edge_tts.Communicate(text, VOICE, rate="-6%")
-    await communicate.save(str(path))
+    last_error: Exception | None = None
+    for attempt in range(4):
+        try:
+            communicate = edge_tts.Communicate(text, VOICE, rate="-6%")
+            await communicate.save(str(path))
+            return
+        except Exception as exc:
+            last_error = exc
+            await asyncio.sleep(1.5 * (attempt + 1))
+    raise RuntimeError(f"speech failed for {path.name}") from last_error
 
 
 def still_segment(image: Path, audio: Path, dest: Path) -> None:
@@ -375,7 +376,7 @@ def record_demo(beats: list[dict], durations: dict[str, float]) -> tuple[Path, l
         def mark(name: str) -> None:
             marks.append((name, time.perf_counter() - started))
 
-        page.goto(BASE, wait_until="networkidle")
+        page.goto(BASE + "/?theme=light", wait_until="networkidle")
         page.wait_for_selector("h1")
         inject_cursor(page)
         mark("video-open")
@@ -389,10 +390,14 @@ def record_demo(beats: list[dict], durations: dict[str, float]) -> tuple[Path, l
             elif action == "review":
                 move_click(page, page.get_by_role("button", name="review"))
                 page.wait_for_function("document.querySelector('#path') && document.querySelector('#path').textContent === 'mock'")
-                page.locator("#banner").evaluate("el => el.scrollIntoView({block:'start'})")
+                page.locator("[data-miner=replay]").evaluate("el => el.scrollIntoView({block:'nearest'})")
             elif action == "hashes":
                 page.locator("#response-hash").evaluate("el => el.scrollIntoView({block:'center'})")
                 page.wait_for_timeout(400)
+            elif action == "theme":
+                move_click(page, page.get_by_role("button", name="dark theme"))
+                page.wait_for_function("document.documentElement.dataset.theme === 'dark'")
+                page.locator("[data-miner=chutes]").evaluate("el => el.scrollIntoView({block:'center'})")
             elif action == "fallback":
                 move_click(page, page.locator("label", has_text="simulate a subnet timeout"))
                 page.wait_for_timeout(300)
@@ -531,12 +536,9 @@ def main() -> None:
                 raise SystemExit(f"banned text in {beat['id']}: {word}")
 
     async def all_speech() -> None:
-        await asyncio.gather(
-            *[
-                synthesize(beat["say"], BUILD / f"{beat['id']}.mp3")
-                for beat in BEATS
-            ]
-        )
+        for beat in BEATS:
+            await synthesize(beat["say"], BUILD / f"{beat['id']}.mp3")
+            await asyncio.sleep(0.4)
 
     asyncio.run(all_speech())
     durations: dict[str, float] = {}
