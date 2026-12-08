@@ -374,6 +374,18 @@ def test_parser_accepts_fenced_json_and_rejects_bad_scores():
         parse_verdict_text('{"outcome":"pass","confidence":80,"reasoning":"too high"}')
     with pytest.raises(UnusableOutput):
         parse_verdict_text('{"outcome":"maybe","confidence":0.2,"reasoning":"no"}')
+    with pytest.raises(UnusableOutput):
+        parse_verdict_text('{"outcome":"pass","confidence":true,"reasoning":"no"}')
+    with pytest.raises(UnusableOutput):
+        parse_verdict_text('{"outcome":"pass","confidence":0.2,"reasoning":"  "}')
+
+
+def test_goal_and_rule_limits():
+    service = ReviewService(settings())
+    with pytest.raises(ValueError, match="too long"):
+        service.review(image=sample_png(), goal="g" * 201, rules=["outside"])
+    with pytest.raises(ValueError, match="too long"):
+        service.review(image=sample_png(), goal="run", rules=["x"] * 21)
 
 
 def test_catalog_snapshot_still_lists_the_default_vision_model():
@@ -390,20 +402,42 @@ def test_catalog_snapshot_still_lists_the_default_vision_model():
     assert probes["sn19"]["name"] == "blockmachine"
 
 
-def test_docs_avoid_em_dashes():
+def test_docs_avoid_em_dashes_and_name_the_sections():
     paths = [
         ROOT / "README.md",
+        ROOT / "SUBMISSION.md",
         ROOT / "GTM.md",
         ROOT / "docs" / "subnets.md",
+        ROOT / "docs" / "incentive.md",
         ROOT / "src" / "uplift_verifier" / "demo.py",
+        ROOT / "src" / "uplift_verifier" / "page.html",
+        ROOT / "demo" / "narration.txt",
     ]
+    required = [
+        "## The problem",
+        "## Why Bittensor",
+        "## The architecture",
+        "## Demo flow",
+        "## Impact",
+        "## What's next",
+        "```mermaid",
+        "commitment deposit",
+    ]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for heading in required:
+        assert heading in readme
+    assert "get paid" not in readme.lower()
+    incentive = (ROOT / "docs" / "incentive.md").read_text(encoding="utf-8")
+    assert "0.18" in incentive
+    assert "0.15" in incentive
+    assert "commitment deposit" in incentive.lower()
     for path in paths:
         text = path.read_text(encoding="utf-8")
         assert "\u2014" not in text
         assert "\u2013" not in text
         lowered = text.lower()
-        for banned in ("gamble", "gambling", "wager", "jackpot"):
-            assert banned not in lowered
+        for banned in ("gamble", "gambling", "wager", "jackpot", "payout", "get paid"):
+            assert banned not in lowered, path.name
 
 
 def test_demo_page_reviews_a_photo_and_can_fall_back(tmp_path):
@@ -454,6 +488,43 @@ def test_demo_page_reviews_a_photo_and_can_fall_back(tmp_path):
         )
         failed = json.loads(response.read())
         assert failed["path"] == "fallback"
+        epoch = json.loads(urlopen(base + "/api/epoch", timeout=5).read())
+        assert epoch["miners"][0]["id"] == "honest"
+        score_payload = json.dumps(
+            {
+                "outcome": "pass",
+                "confidence": 0.9,
+                "reasoning": "outside",
+                "checks": ["outside"],
+                "label": 1,
+            }
+        ).encode()
+        scored = json.loads(
+            urlopen(
+                Request(base + "/api/score", data=score_payload, headers={"Content-Type": "application/json"}),
+                timeout=5,
+            ).read()
+        )
+        assert scored["quality"] > 0.9
+        false_timeout = json.dumps(
+            {
+                "goal": "morning run",
+                "rules": ["outside"],
+                "image_base64": base64.b64encode(png).decode(),
+                "force_timeout": "false",
+            }
+        ).encode()
+        untouched = json.loads(
+            urlopen(
+                Request(
+                    base + "/api/review",
+                    data=false_timeout,
+                    headers={"Content-Type": "application/json"},
+                ),
+                timeout=5,
+            ).read()
+        )
+        assert untouched["path"] == "mock"
     finally:
         server.shutdown()
         server.server_close()
@@ -504,6 +575,17 @@ def test_cli_review_prints_json(tmp_path, monkeypatch, capsys):
     assert code == 0
     printed = json.loads(capsys.readouterr().out)
     assert printed["answered_by"]["netuid"] == 64
+
+
+def test_cli_epoch_prints_the_honest_miner(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    from uplift_verifier.cli import main
+
+    code = main(["epoch", "--mode", "mock"])
+    assert code == 0
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["miners"][0]["id"] == "honest"
+    assert printed["validators"][-1]["status"] == "dropped"
 
 
 def test_env_file_does_not_override_existing_keys(tmp_path, monkeypatch):

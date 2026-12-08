@@ -41,111 +41,117 @@ FONT_SEMI = "/usr/share/fonts/truetype/macos/Inter-SemiBold.ttf"
 # say and caption are the same words, so the voice matches the burned text.
 BEATS = [
     {
-        "id": "title",
+        "id": "hook",
         "kind": "card",
-        "kicker": "bittensor global hackathon",
-        "title": "uplift subnet verifier",
-        "body": "track 3. build with subnets.",
-        "say": "uplift subnet verifier. a prototype for the bittensor global hackathon, track 3, build with subnets.",
+        "kicker": "operator uplift",
+        "title": "One model decides if your day counts.",
+        "body": "Two thousand people already send a photo to prove they did the work.",
+        "say": "One model decides if your day counts. Two thousand people already send a photo to prove they did the work.",
     },
     {
-        "id": "problem-1",
+        "id": "problem",
         "kind": "card",
         "kicker": "the problem",
-        "title": "a daily photo, checked by an ai.",
-        "body": "operator uplift is a goal accountability app. the team says it has over 2,000 users.",
-        "say": "operator uplift is a goal accountability app. the team says it has over 2,000 users.",
+        "title": "The photo is the proof.",
+        "body": "Operator Uplift checks it against the rules. In a funded challenge, a missed commitment means the commitment deposit is not returned.",
+        "say": "Operator Uplift is the goal app they already use. Each day the photo is checked against the rules. In a funded challenge, a missed commitment means the commitment deposit is not returned.",
     },
     {
-        "id": "problem-2",
+        "id": "why",
         "kind": "card",
-        "kicker": "the problem",
-        "title": "a daily photo, checked by an ai.",
-        "body": "each day, a person sends a live photo as proof of a goal. an ai reviewer checks it against the goal rules and returns a verdict with a reason.",
-        "say": "each day, a person sends a live photo as proof of a goal. an ai reviewer checks that photo against the goal rules and returns a verdict with a reason.",
-    },
-    {
-        "id": "problem-3",
-        "kind": "card",
-        "kicker": "the problem",
-        "title": "one hosted model is the whole decision.",
-        "body": "this prototype asks two bittensor subnets to share that review, and it stores a hash of what they return.",
-        "say": "today that review depends on one hosted model. this prototype asks two bittensor subnets to share the work, and it stores a hash of what they return.",
+        "kicker": "why bittensor",
+        "title": "Reviewers should compete.",
+        "body": "Miners compete. Validators score them after the app confirms the day. A copied answer scores zero. The miner who is right gets rewarded.",
+        "say": "Bittensor fits this check because it happens every day, and one host can be down or wrong. Miners compete. Validators score them after the app confirms the day. A copied answer scores zero. The miner who is right gets rewarded.",
     },
     {
         "id": "arch-34",
         "kind": "diagram",
         "step": 34,
-        "say": "subnet 34 is yugos. it reads the rules and writes a rubric. the photo is not sent to subnet 34.",
+        "say": "Subnet 34 is Yugos. It reads the rules and writes the rubric. The photo is not sent there.",
     },
     {
         "id": "arch-64",
         "kind": "diagram",
         "step": 64,
-        "say": "subnet 64 is chutes. it looks at the photo and returns pass or fail, a confidence, and a reason.",
+        "say": "Subnet 64 is Chutes. It looks at the photo and returns pass or fail, with a reason.",
     },
     {
-        "id": "arch-hash",
+        "id": "arch-market",
         "kind": "diagram",
-        "step": "hash",
-        "say": "the result records the subnet and the netuid, a sha256 of the raw response, and a verdict hash beside it.",
+        "step": "market",
+        "say": "Validators then score competing answers. A copier scores zero. A confidently wrong answer reduces a commitment deposit. These weights are not submitted to a live subnet.",
     },
     {
         "id": "arch-fall",
         "kind": "diagram",
         "step": "fall",
-        "say": "if subnet 64 times out, or the answer cannot be read, a central reviewer takes over.",
+        "say": "If subnet 64 times out, or the answer cannot be read, a central reviewer takes over and fails closed.",
     },
     {
         "id": "honest",
         "kind": "card",
         "kicker": "this recording",
-        "title": "mock subnet responses.",
-        "body": "no api key is set, so no miner saw the photo. the page says so. live calls start when the keys are added.",
-        "say": "this run uses mock subnet responses until api keys are added. no miner saw this photo. the page says so.",
+        "title": "Mock subnet responses.",
+        "body": "No API key is set, so no miner saw the photo. The page says so. Live calls start when the keys are added.",
+        "say": "This recording uses mock subnet responses. No miner saw the photo. The page says so.",
     },
     {
         "id": "demo-open",
         "kind": "demo",
         "action": "ready",
-        "caption": "the local demo. a photo, a goal, and the rules.",
-        "say": "here is the local demo. you give it a photo, a goal, and the rules.",
+        "caption": "The local console. A photo, a goal, and the rules.",
+        "say": "Here is the local console. A photo, a goal, and the rules.",
     },
     {
         "id": "demo-sample",
         "kind": "demo",
         "action": "sample",
-        "caption": "the sample image is generated. it is not a real proof photo.",
-        "say": "the sample image is generated. it is not a real proof photo. the goal is a morning run. the rules ask that the person is outside, and that shoes are visible.",
+        "caption": "The sample image is generated. It is not a real proof photo.",
+        "say": "The sample image is generated. It is not a real proof photo. The goal is a morning run.",
     },
     {
         "id": "demo-mock",
         "kind": "demo",
         "action": "review",
-        "caption": "path mock. no subnet saw the photo. chutes, netuid 64, is the answerer.",
-        "say": "the review comes back as fail, on the mock path. the banner says no subnet saw the photo. chutes, netuid 64, is the answerer.",
+        "caption": "Path mock. No subnet saw the photo. Chutes, netuid 64, is the answerer.",
+        "say": "The review comes back as fail, on the mock path. Chutes, netuid 64, is the answerer. The banner says no subnet saw the photo.",
     },
     {
         "id": "demo-hash",
         "kind": "demo",
         "action": "hashes",
-        "caption": "yugos, netuid 34, wrote the rubric. response sha256 and verdict sha256 are both shown.",
-        "say": "yugos, netuid 34, wrote the rubric. the response hash and the verdict hash are both on the page.",
+        "caption": "Yugos, netuid 34, wrote the rubric. Both hashes are on the page.",
+        "say": "Yugos, netuid 34, wrote the rubric. The response hash and the verdict hash are both on the page.",
     },
     {
         "id": "demo-fall",
         "kind": "demo",
         "action": "fallback",
-        "caption": "timeout simulated. path fallback. with no central key, the reviewer fails closed.",
-        "say": "next, simulate a timeout before the vision call. the path is fallback. subnet 64 did not answer. with no central key, the reviewer fails closed, so the photo does not pass.",
+        "caption": "Timeout simulated. Path fallback. With no central key, the reviewer fails closed.",
+        "say": "Next, simulate a timeout. The path is fallback. With no central key, the reviewer fails closed, so the photo does not pass.",
+    },
+    {
+        "id": "demo-epoch",
+        "kind": "demo",
+        "action": "epoch",
+        "caption": "Scripted epoch. Not a judgment of the photo. Honest leads. Copier scores zero. Copied weights are dropped.",
+        "say": "This board is scripted. It is not a judgment of the photo. The honest miner leads. The copier scores zero. The validator who copied weights was dropped.",
+    },
+    {
+        "id": "demo-theme",
+        "kind": "demo",
+        "action": "theme",
+        "caption": "The same board in dark mode, then back to light.",
+        "say": "Here is that same board in dark mode. The scores do not change. And back to light.",
     },
     {
         "id": "close",
         "kind": "card",
-        "kicker": "what goes live",
-        "title": "add the two keys.",
-        "body": "a chutes key lets subnet 64 see the photo. a yugos key lets subnet 34 write the rubric. until then, the mock path stays labeled.",
-        "say": "add a chutes key and a yugos key to call the live subnets. until then, the mock path stays labeled, so a sample answer is not mistaken for a live review.",
+        "kicker": "what is next",
+        "title": "Keys, then a real photo set.",
+        "body": "A public testnet subnet is not registered. The faucet is disabled, and this environment has no test TAO. The mechanism runs locally, and the tests cover the attacks.",
+        "say": "Live calls start when a Chutes key and a Yugos key are added. A public testnet subnet is not registered. The faucet is disabled, and this environment has no test TAO. The mechanism runs locally, and the tests cover the attacks.",
     },
 ]
 
@@ -210,13 +216,13 @@ def render_diagram(step, path: Path) -> None:
     image, draw = new_canvas()
     draw_kicker(draw, "architecture", 70)
     title_face = font(FONT_SEMI, 48)
-    draw.text((120, 112), "two subnets, then a hash.", font=title_face, fill=INK)
+    draw.text((120, 112), "two subnets, then a market.", font=title_face, fill=INK)
 
     boxes = [
-        ("photo", "photo and goal rules", "the person sends both"),
         (34, "subnet 34, yugos", "writes the rubric. the photo is not sent."),
         (64, "subnet 64, chutes", "looks at the photo. pass or fail, with a reason."),
-        ("hash", "recorded hashes", "subnet, netuid, response sha256, verdict hash."),
+        ("market", "validator market", "copies score zero. a wrong certainty reduces a deposit."),
+        ("fall", "if the vision call fails", "the central reviewer takes over and fails closed."),
     ]
     x0, box_w, box_h = 120, 1680, 130
     y = 230
@@ -230,15 +236,9 @@ def render_diagram(step, path: Path) -> None:
         draw.text((x0 + 28, y + 24), label, font=label_face, fill=INK)
         draw.text((x0 + 28, y + 72), sub, font=sub_face, fill=MUTED)
         y += box_h + 28
-        if key != "hash":
+        if key != "fall":
             draw.line((W // 2, y - 28, W // 2, y), fill=MUTED, width=3)
 
-    fall_active = step == "fall"
-    note = "if subnet 64 times out, or the answer cannot be read, a central reviewer takes over."
-    note_fill = AMBER if fall_active else CARD
-    note_outline = AMBER_LINE if fall_active else LINE
-    rounded_box(draw, (120, 930, 1800, 1020), note_fill, note_outline, 4 if fall_active else 2)
-    draw.text((148, 958), note, font=font(FONT_MED, 30), fill=INK)
     image.save(path)
 
 
@@ -344,6 +344,7 @@ def inject_cursor(page) -> None:
 
 
 def move_click(page, locator) -> None:
+    locator.scroll_into_view_if_needed()
     box = locator.bounding_box()
     if not box:
         locator.click()
@@ -399,10 +400,25 @@ def record_demo(beats: list[dict], durations: dict[str, float]) -> tuple[Path, l
                 move_click(page, page.get_by_role("button", name="review"))
                 page.wait_for_function("document.querySelector('#path').textContent === 'fallback'")
                 page.locator("#banner").evaluate("el => el.scrollIntoView({block:'start'})")
+            elif action == "epoch":
+                move_click(page, page.get_by_role("button", name="run the epoch"))
+                page.wait_for_function(
+                    "document.querySelector('#epoch-status').textContent.includes('epoch ready')"
+                )
+                page.locator("#miner-copier").evaluate("el => el.scrollIntoView({block:'center'})")
             park(page)
             mark(beat["id"])
-            hold_ms = int((durations[beat["id"]] + 0.55) * 1000)
-            page.wait_for_timeout(hold_ms)
+            if action == "theme":
+                move_click(page, page.get_by_role("button", name="Dark mode"))
+                page.wait_for_function("document.documentElement.dataset.theme === 'dark'")
+                page.locator("#miner-honest").evaluate("el => el.scrollIntoView({block:'center'})")
+                page.wait_for_timeout(int(durations[beat["id"]] * 0.62 * 1000))
+                move_click(page, page.get_by_role("button", name="Light mode"))
+                page.wait_for_function("document.documentElement.dataset.theme === 'light'")
+                page.wait_for_timeout(int((durations[beat["id"]] * 0.38 + 0.55) * 1000))
+            else:
+                hold_ms = int((durations[beat["id"]] + 0.55) * 1000)
+                page.wait_for_timeout(hold_ms)
         mark("demo-end")
         page.wait_for_timeout(200)
         video = page.video
