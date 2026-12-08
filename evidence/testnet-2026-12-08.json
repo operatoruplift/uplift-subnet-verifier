@@ -1,0 +1,43 @@
+{
+  "observed_at": "2026-12-08T18:18:41Z",
+  "subnet_registered": false,
+  "netuid": null,
+  "reason": "The public faucet is disabled. This environment has no test TAO, so a subnet was not created. No netuid is claimed.",
+  "testnet": {
+    "endpoint": "https://test.finney.opentensor.ai",
+    "system_name": "Subtensor Node",
+    "system_chain": "Bittensor",
+    "eth_chain_id": "0x3b1",
+    "eth_chain_id_decimal": 945,
+    "block_number": 8617621,
+    "block_number_hex": "0x837e95",
+    "parent_hash": "0xd050835fc727f5f437a664cd50cc629ecffd688bfec1bb3a9641e44bd3b54f29",
+    "state_root": "0x2f886426461b083b6fdd950108efe0b1e6536a4deab5426e499cd5058c8ade76",
+    "extrinsics_root": "0xc400b661da9e73cdb404b753662b3095c384bd7791ff538cd0a4f825272409f5"
+  },
+  "chutes_models": {
+    "url": "https://llm.chutes.ai/v1/models",
+    "status": 200,
+    "model_count": 27,
+    "image_input_count": 17,
+    "default_model": "Qwen/Qwen3.5-27B-TEE",
+    "default_model_present": true
+  },
+  "yugos_chat_without_key": {
+    "url": "https://api.yugos.ai/v1/chat/completions",
+    "status": 401
+  },
+  "yugos_models_without_key": {
+    "url": "https://api.yugos.ai/v1/models",
+    "status": 401
+  },
+  "bitmind_health": {
+    "url": "https://api.bitmind.ai/health",
+    "status": 200
+  },
+  "bitmind_detect_without_key": {
+    "url": "https://api.bitmind.ai/detect-image",
+    "status": 401
+  },
+  "note": "BitMind detect-image is a surface on subnet 34, the same subnet as Yugos. It was not added as another integration. A health check is not a review."
+}

@@ -34,6 +34,9 @@ def main(argv: list[str] | None = None) -> int:
     probe = sub.add_parser("probe", help="check the public chutes catalog and whether keys are set")
     probe.add_argument("--mode", choices=["auto", "mock", "live"], help="override UPLIFT_MODE")
 
+    epoch = sub.add_parser("epoch", help="run the scripted validator epoch")
+    epoch.add_argument("--mode", choices=["auto", "mock", "live"], help="override UPLIFT_MODE")
+
     args = parser.parse_args(argv)
     if args.mode:
         os.environ["UPLIFT_MODE"] = args.mode
@@ -45,6 +48,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "probe":
         return _probe(settings)
+    if args.command == "epoch":
+        return _epoch()
     service = ReviewService(settings)
     if args.command == "serve":
         return _serve(service, args.host, args.port)
@@ -84,6 +89,13 @@ def _serve(service: ReviewService, host: str, port: int) -> int:
         print("stopped")
     finally:
         server.server_close()
+    return 0
+
+
+def _epoch() -> int:
+    from uplift_verifier.incentive.market import run_scripted_market
+
+    print(json.dumps(run_scripted_market(), indent=2))
     return 0
 
 

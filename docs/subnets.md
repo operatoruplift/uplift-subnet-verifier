@@ -73,6 +73,16 @@ https://terza.si/docs/quickstart/ documents an openai compatible base url `https
 
 chutes: a bearer key on `POST /v1/chat/completions`. the photo rides in the user message as a data url. the assistant content must be json with `outcome`, `confidence`, and `reasoning`.
 
-yugos: a bearer key on `POST /v1/chat/completions` with `"model": "yugos"`. the assistant content must be json with `checks`, `disqualifiers`, `strictness`, and `notes`. the docs say to add credit before paid use. this environment did not create an account or buy credit.
+yugos: a bearer key on `POST /v1/chat/completions` with `"model": "yugos"`. the assistant content must be json with `checks`, `disqualifiers`, `strictness`, and `notes`. the docs say to add credit before live use. this environment did not create an account or buy credit.
 
 until those keys exist, the tests and the demo run against the mock bodies and against scripted http responses that use this shape.
+
+## checked again on 8 december 2026
+
+the public testnet was read. it was not written. `system_chain` on `https://test.finney.opentensor.ai` returned `Bittensor`, `eth_chainId` returned `0x3b1`, and `chain_getHeader` returned a block. the numbers are in `evidence/testnet-2026-12-08.json`. no subnet was registered. the faucet is disabled, and this environment has no test tao. no netuid is claimed.
+
+the same pass read `GET https://llm.chutes.ai/v1/models` again. the catalog had changed size since 6 december, and `Qwen/Qwen3.5-27B-TEE` was still listed with image input. the client still checks that list before a live photo is sent. one catalog read is not an uptime figure.
+
+`POST https://api.yugos.ai/v1/chat/completions` without a key returned 401 again. metagraph.sh still named netuid 34 yugos and netuid 64 chutes, both active.
+
+bitmind `GET https://api.bitmind.ai/health` returned 200. `POST https://api.bitmind.ai/detect-image` without a key returned 401. that detect route is another surface of subnet 34, so it would not be a third subnet even if a key existed. a health check is not a review, and it is not wired in as one.

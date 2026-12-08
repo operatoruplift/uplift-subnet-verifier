@@ -1,7 +1,7 @@
 [project]
 name = "uplift-subnet-verifier"
-version = "0.1.0"
-description = "photo proof review through bittensor subnets, with a centralized fallback"
+version = "0.2.0"
+description = "photo proof review through bittensor subnets, scored by a local validator market"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
@@ -19,6 +19,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+uplift_verifier = ["*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

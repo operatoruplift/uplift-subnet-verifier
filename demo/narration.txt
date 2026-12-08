@@ -1,29 +1,31 @@
-uplift subnet verifier. a prototype for the bittensor global hackathon, track 3, build with subnets.
+One model decides if your day counts. Two thousand people already send a photo to prove they did the work.
 
-operator uplift is a goal accountability app. the team says it has over 2,000 users.
+Operator Uplift is the goal app they already use. Each day the photo is checked against the rules. In a funded challenge, a missed commitment means the commitment deposit is not returned.
 
-each day, a person sends a live photo as proof of a goal. an ai reviewer checks that photo against the goal rules and returns a verdict with a reason.
+Bittensor fits this check because it happens every day, and one host can be down or wrong. Miners compete. Validators score them after the app confirms the day. A copied answer scores zero. The miner who is right gets rewarded.
 
-today that review depends on one hosted model. this prototype asks two bittensor subnets to share the work, and it stores a hash of what they return.
+Subnet 34 is Yugos. It reads the rules and writes the rubric. The photo is not sent there.
 
-subnet 34 is yugos. it reads the rules and writes a rubric. the photo is not sent to subnet 34.
+Subnet 64 is Chutes. It looks at the photo and returns pass or fail, with a reason.
 
-subnet 64 is chutes. it looks at the photo and returns pass or fail, a confidence, and a reason.
+Validators then score competing answers. A copier scores zero. A confidently wrong answer reduces a commitment deposit. These weights are not submitted to a live subnet.
 
-the result records the subnet and the netuid, a sha256 of the raw response, and a verdict hash beside it.
+If subnet 64 times out, or the answer cannot be read, a central reviewer takes over and fails closed.
 
-if subnet 64 times out, or the answer cannot be read, a central reviewer takes over.
+This recording uses mock subnet responses. No miner saw the photo. The page says so.
 
-this run uses mock subnet responses until api keys are added. no miner saw this photo. the page says so.
+Here is the local console. A photo, a goal, and the rules.
 
-here is the local demo. you give it a photo, a goal, and the rules.
+The sample image is generated. It is not a real proof photo. The goal is a morning run.
 
-the sample image is generated. it is not a real proof photo. the goal is a morning run. the rules ask that the person is outside, and that shoes are visible.
+The review comes back as fail, on the mock path. Chutes, netuid 64, is the answerer. The banner says no subnet saw the photo.
 
-the review comes back as fail, on the mock path. the banner says no subnet saw the photo. chutes, netuid 64, is the answerer.
+Yugos, netuid 34, wrote the rubric. The response hash and the verdict hash are both on the page.
 
-yugos, netuid 34, wrote the rubric. the response hash and the verdict hash are both on the page.
+Next, simulate a timeout. The path is fallback. With no central key, the reviewer fails closed, so the photo does not pass.
 
-next, simulate a timeout before the vision call. the path is fallback. subnet 64 did not answer. with no central key, the reviewer fails closed, so the photo does not pass.
+This board is scripted. It is not a judgment of the photo. The honest miner leads. The copier scores zero. The validator who copied weights was dropped.
 
-add a chutes key and a yugos key to call the live subnets. until then, the mock path stays labeled, so a sample answer is not mistaken for a live review.
+Here is that same board in dark mode. The scores do not change. And back to light.
+
+Live calls start when a Chutes key and a Yugos key are added. A public testnet subnet is not registered. The faucet is disabled, and this environment has no test TAO. The mechanism runs locally, and the tests cover the attacks.
