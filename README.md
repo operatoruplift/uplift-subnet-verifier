@@ -76,7 +76,7 @@ The scripted epoch, without the browser:
 python -m uplift_verifier epoch
 ```
 
-`demo/hackathon-demo.mp4` is the walkthrough. It runs 2 minutes 37 seconds. The hook is the first line. Rebuild it, with the console already running, by `python3 demo/make_video.py`.
+`demo/hackathon-demo.mp4` is the walkthrough. It runs 2 minutes 44 seconds. The hook is the first line. Rebuild it, with the console already running, by `python3 demo/make_video.py`.
 
 ## Impact
 
