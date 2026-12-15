@@ -440,6 +440,34 @@ def test_docs_avoid_em_dashes_and_name_the_sections():
             assert banned not in lowered, path.name
 
 
+def test_confirmed_account_count_replaces_the_old_user_figure():
+    copy_paths = [
+        ROOT / "README.md",
+        ROOT / "SUBMISSION.md",
+        ROOT / "GTM.md",
+        ROOT / "src" / "uplift_verifier" / "page.html",
+        ROOT / "demo" / "narration.txt",
+        ROOT / "demo" / "make_video.py",
+    ]
+    old_phrases = (
+        "2,000 users",
+        "2,000 people",
+        "2000 users",
+        "2000 people",
+        "two thousand",
+        "over 2,000",
+        "more than 2,000",
+    )
+    for path in copy_paths:
+        text = path.read_text(encoding="utf-8")
+        assert "7,150 accounts" in text, path.name
+        lowered = text.lower()
+        for phrase in old_phrases:
+            assert phrase not in lowered, (path.name, phrase)
+        assert "\u2014" not in text
+        assert "\u2013" not in text
+
+
 def test_demo_page_reviews_a_photo_and_can_fall_back(tmp_path):
     service = ReviewService(settings())
     server = serve(service, "127.0.0.1", 0)

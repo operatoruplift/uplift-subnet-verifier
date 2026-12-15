@@ -45,8 +45,8 @@ BEATS = [
         "kind": "card",
         "kicker": "operator uplift",
         "title": "One model decides if your day counts.",
-        "body": "Two thousand people already send a photo to prove they did the work.",
-        "say": "One model decides if your day counts. Two thousand people already send a photo to prove they did the work.",
+        "body": "7,150 accounts already send a photo to prove they did the work.",
+        "say": "One model decides if your day counts. 7,150 accounts already send a photo to prove they did the work.",
     },
     {
         "id": "problem",
@@ -54,7 +54,7 @@ BEATS = [
         "kicker": "the problem",
         "title": "The photo is the proof.",
         "body": "Operator Uplift checks it against the rules. In a funded challenge, a missed commitment means the commitment deposit is not returned.",
-        "say": "Operator Uplift is the goal app they already use. Each day the photo is checked against the rules. In a funded challenge, a missed commitment means the commitment deposit is not returned.",
+        "say": "Operator Uplift is the goal app those accounts already use. Each day the photo is checked against the rules. In a funded challenge, a missed commitment means the commitment deposit is not returned.",
     },
     {
         "id": "why",

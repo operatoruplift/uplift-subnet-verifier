@@ -6,7 +6,7 @@ HackQuest: [2026 Bittensor Global Hackathon](https://www.hackquest.io/hackathons
 
 ## The problem
 
-Operator Uplift is a goal app. A person picks a commitment, sends a daily photo, and a reviewer checks that photo against the rules. The app has over 2,000 users. This repository does not include the app, and it does not remeasure that figure.
+Operator Uplift is a goal accountability app with 7,150 accounts. A person picks a commitment, sends a daily photo, and a reviewer checks that photo against the rules. This repository does not include the app.
 
 Until this hackathon the check depended on one hosted vision model. If that model is down, the day should not silently pass. If it is confidently wrong, nothing in a single API contract pushes the next answer to be better. The only record is whatever the vendor returns.
 
@@ -80,7 +80,7 @@ python -m uplift_verifier epoch
 
 ## Impact
 
-The distribution already exists. Operator Uplift has over 2,000 users, and free challenges are live. This reviewer does not replace the current one until a live photo set is readable beside it. The first place it shows up, if that trial holds, is inside the existing check, with the fallback kept on.
+The distribution already exists. 7,150 accounts already use Operator Uplift, and free challenges are live. This reviewer does not replace the current one until a live photo set is readable beside it. The first place it shows up, if that trial holds, is inside the existing check, with the fallback kept on.
 
 An optional membership is listed for when checkout is available. Circle is listed at $29.99 per month and is not open for purchase yet. No revenue figure is claimed.
 

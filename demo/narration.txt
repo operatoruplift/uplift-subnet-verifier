@@ -1,6 +1,6 @@
-One model decides if your day counts. Two thousand people already send a photo to prove they did the work.
+One model decides if your day counts. 7,150 accounts already send a photo to prove they did the work.
 
-Operator Uplift is the goal app they already use. Each day the photo is checked against the rules. In a funded challenge, a missed commitment means the commitment deposit is not returned.
+Operator Uplift is the goal app those accounts already use. Each day the photo is checked against the rules. In a funded challenge, a missed commitment means the commitment deposit is not returned.
 
 Bittensor fits this check because it happens every day, and one host can be down or wrong. Miners compete. Validators score them after the app confirms the day. A copied answer scores zero. The miner who is right gets rewarded.
 
