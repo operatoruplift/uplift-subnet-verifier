@@ -2,7 +2,7 @@
 
 Operator Uplift already asks people for a daily photo and shows them a verdict. The private app is the distribution. This prototype is a new reviewer in front of that step, plus a validator market that scores the kind of answer the reviewer returns.
 
-The founder reports over 2,000 users. This note does not remeasure that, and it does not claim those users have tried this reviewer.
+Operator Uplift has 7,150 accounts. This note does not claim those accounts have tried this reviewer.
 
 ## Who it is for
 

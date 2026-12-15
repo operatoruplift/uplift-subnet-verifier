@@ -8,7 +8,7 @@
 
 ## Paste-ready description
 
-Operator Uplift is a goal app with over 2,000 users. People pick a commitment, send a daily photo, and a reviewer checks it against the rules. Free challenges are live. Funded challenges can start at 5 USDC, which this project calls a commitment deposit. Finish and it is returned. Miss the commitment and it is not returned. Public mainnet participation is not open.
+Operator Uplift is a goal accountability app with 7,150 accounts. People pick a commitment, send a daily photo, and a reviewer checks it against the rules. Free challenges are live. Funded challenges can start at 5 USDC, which this project calls a commitment deposit. Finish and it is returned. Miss the commitment and it is not returned. Public mainnet participation is not open.
 
 This hackathon repository is the new reviewer. Subnet 34 (Yugos) turns the goal text into a rubric and never receives the photo. Subnet 64 (Chutes) looks at the photo and returns pass or fail, a confidence, and a reason. The service stores the subnet, the netuid, a sha256 of the raw response, and a verdict hash. If the vision call times out or the body cannot be read, a central reviewer answers. With no central key, that answer fails closed, so a missed host does not become a pass.
 
